@@ -139,7 +139,9 @@ public class SunTailoringGUIController implements Initializable {
     private ActiveInvoiceState activeInvoiceState;
     private boolean suspendActiveInvoiceStateUpdate;
     private boolean suspendQuickItemComboBoxAction;
+    private boolean suspendCustomerAutoComplete;
     private final AddressBook addressBook;
+    private List<CustomerAutoCompletePopup> customerAutoCompletes;
 
     private final Timer summaryTimer;
 
@@ -470,6 +472,7 @@ public class SunTailoringGUIController implements Initializable {
         customerInfo.nameProperty().addListener((observable, oldValue, newValue) -> setActiveInvoiceState(ActiveInvoiceState.EDITED));
         customerInfo.phoneProperty().addListener((observable, oldValue, newValue) -> setActiveInvoiceState(ActiveInvoiceState.EDITED));
         customerInfo.emailProperty().addListener((observable, oldValue, newValue) -> setActiveInvoiceState(ActiveInvoiceState.EDITED));
+        setupCustomerAutoComplete();
 
         // use a formatter to commit on Enter / loss of focus
         TextFormatter<Number> formatter = new TextFormatter<>(new NumberStringConverter(), 0);
@@ -539,6 +542,42 @@ public class SunTailoringGUIController implements Initializable {
         new Thread(createUpdateToDoTmrTask()).start();
     }
 
+    private void setupCustomerAutoComplete() {
+        CustomerAutoCompletePopup nameAutoComplete = new CustomerAutoCompletePopup(
+                customerNameTextField, addressBook, AddressBook.SearchField.NAME,
+                this::isAutoCompleteSuppressed, this::applyCustomerSuggestion);
+        CustomerAutoCompletePopup phoneAutoComplete = new CustomerAutoCompletePopup(
+                customerPhoneTextField, addressBook, AddressBook.SearchField.PHONE,
+                this::isAutoCompleteSuppressed, this::applyCustomerSuggestion);
+        CustomerAutoCompletePopup emailAutoComplete = new CustomerAutoCompletePopup(
+                customerEmailTextField, addressBook, AddressBook.SearchField.EMAIL,
+                this::isAutoCompleteSuppressed, this::applyCustomerSuggestion);
+        customerAutoCompletes = Arrays.asList(nameAutoComplete, phoneAutoComplete, emailAutoComplete);
+    }
+
+    private boolean isAutoCompleteSuppressed() {
+        return suspendActiveInvoiceStateUpdate || suspendCustomerAutoComplete;
+    }
+
+    private void hideCustomerAutoCompletes() {
+        if (customerAutoCompletes != null) {
+            customerAutoCompletes.forEach(CustomerAutoCompletePopup::hide);
+        }
+    }
+
+    private void applyCustomerSuggestion(CustomerInfo selected) {
+        if (selected == null) {
+            return;
+        }
+        suspendCustomerAutoComplete = true;
+        try {
+            hideCustomerAutoCompletes();
+            activeInvoice.getCustomerInfo().setFrom(selected);
+        } finally {
+            suspendCustomerAutoComplete = false;
+        }
+    }
+
     private void markActiveInvoiceCompleted() {
         paidCheckBox.setSelected(true);
         doneCheckBox.setSelected(true);
@@ -555,7 +594,7 @@ public class SunTailoringGUIController implements Initializable {
             addressBookDialogController.setAddressBook(addressBook);
             addressBookDialogController.selectedCustomerInfoProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue != null) {
-                    activeInvoice.getCustomerInfo().setFrom(newValue);
+                    applyCustomerSuggestion(newValue);
                     setActiveInvoiceState(ActiveInvoiceState.EDITED);
                 }
             });
@@ -802,6 +841,7 @@ public class SunTailoringGUIController implements Initializable {
 
     private void setActiveInvoice(Invoice target, ActiveInvoiceState state) {
         suspendActiveInvoiceStateUpdate = true; // prevent unnecessary state updates
+        hideCustomerAutoCompletes();
         activeInvoice.cloneFrom(target);
         baselineInvoice = activeInvoice.copy();
         suspendActiveInvoiceStateUpdate = false;

@@ -9,11 +9,18 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class AddressBook implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
+    public enum SearchField {
+        NAME,
+        PHONE,
+        EMAIL
+    }
 
     private final ObservableList<CustomerInfo> entries;
 
@@ -35,6 +42,60 @@ public class AddressBook implements Serializable {
 
     public ObservableList<CustomerInfo> getEntries() {
         return entries;
+    }
+
+    public List<CustomerInfo> search(SearchField field, String query, int maxResults) {
+        if (field == null || query == null || maxResults <= 0) {
+            return Collections.emptyList();
+        }
+        String trimmed = query.trim();
+        if (trimmed.isEmpty()) {
+            return Collections.emptyList();
+        }
+        String lowerQuery = trimmed.toLowerCase();
+        String queryDigits = (field == SearchField.PHONE) ? stripNonDigits(trimmed) : "";
+
+        List<CustomerInfo> results = new ArrayList<>(Math.min(maxResults, entries.size()));
+        for (CustomerInfo entry : entries) {
+            if (matchesField(entry, field, lowerQuery, queryDigits)) {
+                results.add(entry);
+                if (results.size() >= maxResults) {
+                    break;
+                }
+            }
+        }
+        return results;
+    }
+
+    private static boolean matchesField(CustomerInfo entry, SearchField field, String lowerQuery, String queryDigits) {
+        switch (field) {
+            case NAME:
+                return entry.getName() != null && entry.getName().toLowerCase().contains(lowerQuery);
+            case PHONE:
+                String phone = entry.getPhone();
+                if (phone == null || phone.isEmpty()) {
+                    return false;
+                }
+                if (phone.toLowerCase().contains(lowerQuery)) {
+                    return true;
+                }
+                return !queryDigits.isEmpty() && stripNonDigits(phone).contains(queryDigits);
+            case EMAIL:
+                return entry.getEmail() != null && entry.getEmail().toLowerCase().contains(lowerQuery);
+            default:
+                return false;
+        }
+    }
+
+    private static String stripNonDigits(String text) {
+        StringBuilder sb = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (Character.isDigit(c)) {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     public void serialize(ObjectOutputStream os) throws IOException {

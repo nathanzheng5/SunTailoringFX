@@ -18,3 +18,33 @@
 .anchor-pane {
     -fx-background-color: -fx-background;
 }
+
+/* Customer Auto-Complete Dropdown */
+.customer-autocomplete-list {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #b5b5b5;
+    -fx-border-width: 1px;
+    -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 10, 0, 0, 3);
+}
+
+.customer-autocomplete-list .list-cell {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #222222;
+    -fx-padding: 4px 10px;
+}
+
+.customer-autocomplete-list .list-cell:odd {
+    -fx-background-color: #ffffff;
+}
+
+.customer-autocomplete-list .list-cell:filled:hover {
+    -fx-background-color: #e6f4fa;
+    -fx-text-fill: #000000;
+}
+
+.customer-autocomplete-list .list-cell:filled:selected,
+.customer-autocomplete-list .list-cell:filled:selected:hover {
+    -fx-background-color: #0096c9;
+    -fx-text-fill: #ffffff;
+}

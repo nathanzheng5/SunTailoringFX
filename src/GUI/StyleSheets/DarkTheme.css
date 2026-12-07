@@ -316,6 +316,36 @@
     -fx-text-fill: #ffffff;
 }
 
+/* Customer Auto-Complete Dropdown */
+.customer-autocomplete-list {
+    -fx-background-color: #3c3f41;
+    -fx-border-color: #646464;
+    -fx-border-width: 1px;
+    -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 10, 0, 0, 3);
+}
+
+.customer-autocomplete-list .list-cell {
+    -fx-background-color: #3c3f41;
+    -fx-text-fill: #bbbbbb;
+    -fx-padding: 4px 10px;
+}
+
+.customer-autocomplete-list .list-cell:odd {
+    -fx-background-color: #3c3f41;
+}
+
+.customer-autocomplete-list .list-cell:filled:hover {
+    -fx-background-color: #4b5a7a;
+    -fx-text-fill: #ffffff;
+}
+
+.customer-autocomplete-list .list-cell:filled:selected,
+.customer-autocomplete-list .list-cell:filled:selected:hover {
+    -fx-background-color: #4b6eaf;
+    -fx-text-fill: #ffffff;
+}
+
 /* Accordion / TitledPane */
 .titled-pane {
     -fx-text-fill: #bbbbbb;
